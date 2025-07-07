@@ -2,225 +2,390 @@
 
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useEffect, useState } from "react"
-import {
-    ActivityIndicator,
-    Dimensions,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native"
+import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { recipeApi, type Recipe } from "../services/recipeApi"
+import BottomNavigation from "../components/BottomNavigation"
+import { useSavedRecipes } from "../contexts/SavedRecipesContext"
 
 const { width, height } = Dimensions.get("window")
+
+interface Recipe {
+  id: string
+  name: string
+  image: string
+  time: string
+  servings: number
+  rating: number
+  category: string
+  ingredients: string[]
+  instructions: string[]
+  description: string
+}
 
 export default function RecipeDetailScreen() {
   const router = useRouter()
   const { id, name } = useLocalSearchParams()
+  const { savedRecipes, addRecipe, removeRecipe, isRecipeSaved } = useSavedRecipes()
   const [recipe, setRecipe] = useState<Recipe | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadRecipe()
-  }, [id])
+  const recipeId = Array.isArray(id) ? id[0] : id || ""
+  const recipeName = Array.isArray(name) ? name[0] : name || ""
 
-  const loadRecipe = async () => {
-    try {
-      setLoading(true)
-      if (id) {
-        const recipeData = await recipeApi.getRecipeById(id as string)
-        setRecipe(recipeData)
-      } else {
-        // Load a random recipe if no ID provided
-        const randomRecipes = await recipeApi.getRandomRecipes(1)
-        setRecipe(randomRecipes[0] || null)
+  // Function to get ingredients based on category
+  const getIngredientForCategory = (category: string): string[] => {
+    const categoryIngredients: { [key: string]: string[] } = {
+      Italian: [
+        "2 cups pasta",
+        "1 cup tomato sauce",
+        "1/2 cup parmesan cheese",
+        "2 cloves garlic",
+        "2 tbsp olive oil",
+        "Fresh basil leaves",
+        "Salt and pepper",
+      ],
+      Mexican: [
+        "2 cups rice",
+        "1 can black beans",
+        "1 bell pepper",
+        "1 onion",
+        "2 tsp cumin",
+        "1 tsp chili powder",
+        "Cilantro",
+        "Lime juice",
+      ],
+      Asian: [
+        "2 cups jasmine rice",
+        "1 lb chicken breast",
+        "2 tbsp soy sauce",
+        "1 tbsp sesame oil",
+        "2 cloves garlic",
+        "1 inch ginger",
+        "Green onions",
+        "Sesame seeds",
+      ],
+      Dessert: [
+        "2 cups flour",
+        "1 cup sugar",
+        "1/2 cup butter",
+        "2 eggs",
+        "1 tsp vanilla extract",
+        "1 tsp baking powder",
+        "1/2 cup milk",
+        "Chocolate chips",
+      ],
+      American: [
+        "1 lb ground beef",
+        "4 burger buns",
+        "2 tomatoes",
+        "1 onion",
+        "Lettuce leaves",
+        "Cheese slices",
+        "Pickles",
+        "Ketchup and mustard",
+      ],
+      Indian: [
+        "2 cups basmati rice",
+        "1 lb chicken",
+        "1 cup yogurt",
+        "2 tsp garam masala",
+        "1 tsp turmeric",
+        "2 onions",
+        "Ginger-garlic paste",
+        "Cilantro",
+      ],
+      Chinese: [
+        "2 cups jasmine rice",
+        "1 lb pork",
+        "2 tbsp soy sauce",
+        "1 tbsp oyster sauce",
+        "2 cloves garlic",
+        "1 inch ginger",
+        "Green onions",
+        "Sesame oil",
+      ],
+      Thai: [
+        "2 cups jasmine rice",
+        "1 can coconut milk",
+        "2 tbsp red curry paste",
+        "1 lb chicken",
+        "Thai basil",
+        "Fish sauce",
+        "Lime leaves",
+        "Chili peppers",
+      ],
+      French: [
+        "1 lb beef",
+        "2 cups red wine",
+        "2 onions",
+        "3 carrots",
+        "2 tbsp butter",
+        "Fresh thyme",
+        "Bay leaves",
+        "Mushrooms",
+      ],
+      Mediterranean: [
+        "2 cups couscous",
+        "1/2 cup olive oil",
+        "2 tomatoes",
+        "1 cucumber",
+        "Feta cheese",
+        "Olives",
+        "Fresh herbs",
+        "Lemon juice",
+      ],
+    }
+    return (
+      categoryIngredients[category] || ["2 cups main ingredient", "1 cup sauce", "Seasonings to taste", "Fresh herbs"]
+    )
+  }
+
+  // Function to get instructions based on category
+  const getInstructionsForCategory = (category: string): string[] => {
+    const categoryInstructions: { [key: string]: string[] } = {
+      Italian: [
+        "Bring a large pot of salted water to boil",
+        "Cook pasta according to package directions",
+        "Heat olive oil in a large pan and sauté garlic",
+        "Add tomato sauce and simmer for 10 minutes",
+        "Drain pasta and toss with sauce",
+        "Serve with parmesan cheese and fresh basil",
+      ],
+      Mexican: [
+        "Cook rice according to package directions",
+        "Heat oil in a large pan",
+        "Sauté onion and bell pepper until soft",
+        "Add beans, cumin, and chili powder",
+        "Simmer for 15 minutes",
+        "Serve over rice with cilantro and lime",
+      ],
+      Asian: [
+        "Cook rice according to package directions",
+        "Marinate chicken in soy sauce and sesame oil",
+        "Heat oil in a wok or large pan",
+        "Stir-fry chicken until cooked through",
+        "Add garlic and ginger, cook for 1 minute",
+        "Serve over rice with green onions and sesame seeds",
+      ],
+      Dessert: [
+        "Preheat oven to 350°F (175°C)",
+        "Cream butter and sugar until light and fluffy",
+        "Beat in eggs and vanilla extract",
+        "Mix in flour and baking powder alternately with milk",
+        "Fold in chocolate chips if using",
+        "Bake for 25-30 minutes until golden brown",
+      ],
+    }
+    return (
+      categoryInstructions[category] || [
+        "Prepare all ingredients",
+        "Follow cooking method for this type of dish",
+        "Season to taste",
+        "Cook until done",
+        "Serve hot and enjoy",
+      ]
+    )
+  }
+
+  // Function to create recipe from saved recipe
+  const createRecipeFromSaved = (savedRecipe: any): Recipe => {
+    return {
+      id: savedRecipe.id,
+      name: savedRecipe.name,
+      image: savedRecipe.image,
+      time: savedRecipe.time,
+      servings: 4,
+      rating: savedRecipe.rating,
+      category: savedRecipe.category,
+      ingredients: getIngredientForCategory(savedRecipe.category),
+      instructions: getInstructionsForCategory(savedRecipe.category),
+      description: `Delicious ${savedRecipe.category.toLowerCase()} recipe that's perfect for any occasion. This ${savedRecipe.name.toLowerCase()} is easy to make and full of flavor.`,
+    }
+  }
+
+  useEffect(() => {
+    const loadRecipe = async () => {
+      try {
+        setLoading(true)
+
+        // First check if this is a saved recipe
+        const savedRecipe = savedRecipes.find((r) => r.id === recipeId)
+        if (savedRecipe) {
+          setRecipe(createRecipeFromSaved(savedRecipe))
+          setLoading(false)
+          return
+        }
+
+        // Try to fetch from API (this would be your actual API call)
+        // For now, we'll create a mock recipe based on the ID and name
+        const mockRecipe: Recipe = {
+          id: recipeId,
+          name: recipeName || "Delicious Recipe",
+          image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop",
+          time: "30 min",
+          servings: 4,
+          rating: 4.5,
+          category: "International",
+          ingredients: [
+            "2 cups main ingredient",
+            "1 cup sauce or broth",
+            "1 onion, diced",
+            "2 cloves garlic, minced",
+            "2 tbsp cooking oil",
+            "Salt and pepper to taste",
+            "Fresh herbs for garnish",
+          ],
+          instructions: [
+            "Prepare all ingredients by washing and chopping as needed",
+            "Heat oil in a large pan over medium heat",
+            "Add onion and garlic, cook until fragrant",
+            "Add main ingredients and cook according to recipe",
+            "Season with salt and pepper",
+            "Serve hot with fresh herbs",
+          ],
+          description: "A delicious and easy-to-make recipe that's perfect for any occasion.",
+        }
+
+        setRecipe(mockRecipe)
+      } catch (error) {
+        console.error("Error loading recipe:", error)
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error("Error loading recipe:", error)
-    } finally {
-      setLoading(false)
+    }
+
+    if (recipeId) {
+      loadRecipe()
+    }
+  }, [recipeId, recipeName, savedRecipes])
+
+  const handleSaveRecipe = () => {
+    if (!recipe) return
+
+    if (isRecipeSaved(recipe.id)) {
+      removeRecipe(recipe.id)
+    } else {
+      addRecipe({
+        id: recipe.id,
+        name: recipe.name,
+        category: recipe.category,
+        image: recipe.image,
+        time: recipe.time,
+        rating: recipe.rating,
+      })
     }
   }
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#ff6b35" />
-        <Text style={styles.loadingText}>Loading recipe...</Text>
+      <View style={styles.container}>
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.loadingContainer}>
+            <Text style={styles.loadingText}>Loading recipe...</Text>
+          </View>
+        </SafeAreaView>
       </View>
     )
   }
 
   if (!recipe) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Recipe not found</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Text style={styles.backButtonText}>Go Back</Text>
-        </TouchableOpacity>
+      <View style={styles.container}>
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>Recipe not found</Text>
+            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+              <Text style={styles.backButtonText}>Go Back</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
       </View>
     )
   }
 
-  const ingredients = recipeApi.getIngredients(recipe)
-
   return (
     <View style={styles.container}>
-      {/* Hero Image Section */}
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: recipe.strMealThumb }} style={styles.heroImage} resizeMode="cover" />
-        <SafeAreaView style={styles.headerOverlay}>
-          <View style={styles.headerContent}>
-            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-              <Text style={styles.backIcon}>←</Text>
-            </TouchableOpacity>
-            <View style={styles.headerActions}>
-              <TouchableOpacity style={styles.actionButton} onPress={() => router.push("/share")}>
-                <Text style={styles.actionIcon}>↗</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.actionButton} onPress={() => router.push("/cart")}>
-                <Text style={styles.actionIcon}>♡</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </SafeAreaView>
-      </View>
-
-      {/* Content Section */}
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.recipeInfo}>
-          <Text style={styles.category}>{recipe.strCategory}</Text>
-          <Text style={styles.title}>{recipe.strMeal}</Text>
-
-          {/* Stats */}
-          <View style={styles.stats}>
-            <View style={styles.stat}>
-              <Text style={styles.statIcon}>⏱</Text>
-              <Text style={styles.statText}>30 min</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statIcon}>👥</Text>
-              <Text style={styles.statText}>4 serves</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statIcon}>🔥</Text>
-              <Text style={styles.statText}>456 cal</Text>
-            </View>
-          </View>
-
-          {/* Tags */}
-          <View style={styles.tags}>
-            <TouchableOpacity style={styles.tag}>
-              <Text style={styles.tagText}>{recipe.strArea}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.tag}>
-              <Text style={styles.tagText}>{recipe.strCategory}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.tag}>
-              <Text style={styles.tagText}>{ingredients.length} Ingredients</Text>
-            </TouchableOpacity>
-            {recipe.strTags && (
-              <TouchableOpacity style={styles.tag}>
-                <Text style={styles.tagText}>{recipe.strTags.split(",")[0]}</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {/* Description */}
-          <Text style={styles.description}>{recipe.strInstructions.substring(0, 150)}...</Text>
-
-          {/* Ingredients */}
-          <View style={styles.ingredientsSection}>
-            <Text style={styles.sectionTitle}>Ingredients ({ingredients.length})</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.ingredientsScroll}>
-              <View style={styles.ingredientsList}>
-                {ingredients.slice(0, 8).map((ingredient, index) => (
-                  <TouchableOpacity key={index} style={styles.ingredient} onPress={() => router.push("/food-manager")}>
-                    <View style={styles.ingredientIcon}>
-                      <Text style={styles.ingredientEmoji}>{getIngredientEmoji(ingredient.ingredient)}</Text>
-                    </View>
-                    <Text style={styles.ingredientName} numberOfLines={2}>
-                      {ingredient.ingredient}
-                    </Text>
-                    <Text style={styles.ingredientMeasure} numberOfLines={1}>
-                      {ingredient.measure}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-          </View>
-
-          {/* Instructions */}
-          <View style={styles.instructionsSection}>
-            <Text style={styles.sectionTitle}>Let's make it step by step</Text>
-
-            {/* Video Thumbnail */}
-            {recipe.strYoutube && (
-              <TouchableOpacity style={styles.videoThumbnail}>
-                <Image source={{ uri: recipe.strMealThumb }} style={styles.videoImage} />
-                <View style={styles.playButton}>
-                  <Text style={styles.playIcon}>▶</Text>
-                </View>
-                <Text style={styles.videoLabel}>Watch Video Tutorial</Text>
-              </TouchableOpacity>
-            )}
-
-            <Text style={styles.instructionText}>{recipe.strInstructions}</Text>
-          </View>
+      <SafeAreaView style={styles.safeArea}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.headerButton} onPress={() => router.back()}>
+            <Text style={styles.backIcon}>←</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerButton} onPress={() => router.push("/food-manager")}>
+            <Text style={styles.shareIcon}>↗</Text>
+          </TouchableOpacity>
         </View>
-      </ScrollView>
 
-      {/* Bottom Action Button */}
-      <View style={styles.bottomAction}>
-        <TouchableOpacity style={styles.startButton} onPress={() => router.push("/cooking-timer")}>
-          <Text style={styles.startButtonText}>Start Cooking</Text>
-        </TouchableOpacity>
-      </View>
+        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+          {/* Recipe Image */}
+          <View style={styles.imageContainer}>
+            <Image source={{ uri: recipe.image }} style={styles.recipeImage} />
+            <View style={styles.imageOverlay}>
+              <TouchableOpacity style={styles.favoriteButton} onPress={handleSaveRecipe}>
+                <Text style={[styles.heartIcon, isRecipeSaved(recipe.id) && styles.heartIconSaved]}>
+                  {isRecipeSaved(recipe.id) ? "♥" : "♡"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Recipe Info */}
+          <View style={styles.recipeInfo}>
+            <View style={styles.categoryTag}>
+              <Text style={styles.categoryTagText}>{recipe.category}</Text>
+            </View>
+            <Text style={styles.recipeName}>{recipe.name}</Text>
+            <Text style={styles.recipeDescription}>{recipe.description}</Text>
+
+            {/* Recipe Stats */}
+            <View style={styles.statsContainer}>
+              <View style={styles.statItem}>
+                <Text style={styles.statIcon}>🕐</Text>
+                <Text style={styles.statText}>{recipe.time}</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={styles.statIcon}>👥</Text>
+                <Text style={styles.statText}>{recipe.servings} servings</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={styles.statIcon}>⭐</Text>
+                <Text style={styles.statText}>{recipe.rating}</Text>
+              </View>
+            </View>
+
+            {/* Ingredients */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Ingredients</Text>
+              {recipe.ingredients.map((ingredient, index) => (
+                <View key={index} style={styles.ingredientItem}>
+                  <Text style={styles.ingredientBullet}>•</Text>
+                  <Text style={styles.ingredientText}>{ingredient}</Text>
+                </View>
+              ))}
+            </View>
+
+            {/* Instructions */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Instructions</Text>
+              {recipe.instructions.map((instruction, index) => (
+                <View key={index} style={styles.instructionItem}>
+                  <View style={styles.instructionNumber}>
+                    <Text style={styles.instructionNumberText}>{index + 1}</Text>
+                  </View>
+                  <Text style={styles.instructionText}>{instruction}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Extra space for bottom navigation */}
+          <View style={styles.bottomSpace} />
+        </ScrollView>
+
+        <BottomNavigation activeTab="home" />
+      </SafeAreaView>
     </View>
   )
-}
-
-// Helper function to get emoji for ingredients
-function getIngredientEmoji(ingredient: string): string {
-  const ingredientLower = ingredient.toLowerCase()
-
-  if (ingredientLower.includes("chicken")) return "🍗"
-  if (ingredientLower.includes("beef") || ingredientLower.includes("meat")) return "🥩"
-  if (ingredientLower.includes("pork")) return "🥓"
-  if (ingredientLower.includes("fish") || ingredientLower.includes("salmon")) return "🐟"
-  if (ingredientLower.includes("prawn") || ingredientLower.includes("shrimp")) return "🍤"
-  if (ingredientLower.includes("egg")) return "🥚"
-  if (ingredientLower.includes("milk") || ingredientLower.includes("cream")) return "🥛"
-  if (ingredientLower.includes("cheese")) return "🧀"
-  if (ingredientLower.includes("tomato")) return "🍅"
-  if (ingredientLower.includes("onion")) return "🧅"
-  if (ingredientLower.includes("garlic")) return "🧄"
-  if (ingredientLower.includes("carrot")) return "🥕"
-  if (ingredientLower.includes("potato")) return "🥔"
-  if (ingredientLower.includes("pepper") || ingredientLower.includes("bell")) return "🫑"
-  if (ingredientLower.includes("mushroom")) return "🍄"
-  if (ingredientLower.includes("corn")) return "🌽"
-  if (ingredientLower.includes("rice")) return "🍚"
-  if (ingredientLower.includes("noodle") || ingredientLower.includes("pasta")) return "🍜"
-  if (ingredientLower.includes("bread")) return "🍞"
-  if (ingredientLower.includes("flour")) return "🌾"
-  if (ingredientLower.includes("oil") || ingredientLower.includes("olive")) return "🫒"
-  if (ingredientLower.includes("butter")) return "🧈"
-  if (ingredientLower.includes("salt")) return "🧂"
-  if (ingredientLower.includes("sugar")) return "🍯"
-  if (ingredientLower.includes("lemon") || ingredientLower.includes("lime")) return "🍋"
-  if (ingredientLower.includes("apple")) return "🍎"
-  if (ingredientLower.includes("banana")) return "🍌"
-  if (ingredientLower.includes("orange")) return "🍊"
-  if (ingredientLower.includes("coconut")) return "🥥"
-  if (ingredientLower.includes("wine") || ingredientLower.includes("alcohol")) return "🍷"
-  if (ingredientLower.includes("water")) return "💧"
-
-  return "🥄" // Default utensil emoji
 }
 
 const styles = StyleSheet.create({
@@ -228,14 +393,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "white",
   },
+  safeArea: {
+    flex: 1,
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "white",
   },
   loadingText: {
-    marginTop: 16,
     fontSize: 16,
     color: "#666",
   },
@@ -243,243 +409,199 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "white",
-    paddingHorizontal: 20,
+    gap: 20,
   },
   errorText: {
     fontSize: 18,
-    color: "#666",
-    marginBottom: 20,
-  },
-  imageContainer: {
-    height: height * 0.35,
-    position: "relative",
-  },
-  heroImage: {
-    width: "100%",
-    height: "100%",
-  },
-  headerOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-  },
-  headerContent: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingTop: 10,
+    color: "#333",
+    fontWeight: "600",
   },
   backButton: {
+    backgroundColor: "#ff6b35",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  backButtonText: {
+    color: "white",
+    fontWeight: "600",
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 10,
+  },
+  headerButton: {
     width: 40,
     height: 40,
-    backgroundColor: "rgba(255,255,255,0.9)",
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
     borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   backIcon: {
     fontSize: 18,
     fontWeight: "600",
     color: "#333",
   },
-  backButtonText: {
-    color: "#ff6b35",
+  shareIcon: {
     fontSize: 16,
     fontWeight: "600",
-  },
-  headerActions: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  actionButton: {
-    width: 40,
-    height: 40,
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  actionIcon: {
-    fontSize: 16,
     color: "#333",
   },
   content: {
     flex: 1,
   },
+  imageContainer: {
+    position: "relative",
+    height: 300,
+    marginBottom: 20,
+  },
+  recipeImage: {
+    width: "100%",
+    height: "100%",
+  },
+  imageOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    padding: 20,
+  },
+  favoriteButton: {
+    width: 50,
+    height: 50,
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    borderRadius: 25,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  heartIcon: {
+    fontSize: 24,
+    color: "#ccc",
+  },
+  heartIconSaved: {
+    color: "#ff6b35",
+  },
   recipeInfo: {
     paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 100,
   },
-  category: {
+  categoryTag: {
+    alignSelf: "flex-start",
+    backgroundColor: "#fff7ed",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    marginBottom: 12,
+  },
+  categoryTagText: {
     fontSize: 14,
     color: "#ff6b35",
     fontWeight: "600",
-    marginBottom: 8,
   },
-  title: {
+  recipeName: {
     fontSize: 28,
     fontWeight: "bold",
     color: "#333",
-    marginBottom: 20,
+    marginBottom: 12,
     lineHeight: 34,
   },
-  stats: {
-    flexDirection: "row",
-    gap: 24,
+  recipeDescription: {
+    fontSize: 16,
+    color: "#666",
+    lineHeight: 24,
     marginBottom: 20,
   },
-  stat: {
+  statsContainer: {
     flexDirection: "row",
+    justifyContent: "space-around",
+    backgroundColor: "#f8f9fa",
+    paddingVertical: 20,
+    borderRadius: 16,
+    marginBottom: 30,
+  },
+  statItem: {
     alignItems: "center",
-    gap: 6,
+    gap: 8,
   },
   statIcon: {
-    fontSize: 16,
+    fontSize: 24,
   },
   statText: {
     fontSize: 14,
     color: "#666",
     fontWeight: "500",
   },
-  tags: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 20,
-  },
-  tag: {
-    backgroundColor: "#f5f5f5",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  tagText: {
-    fontSize: 12,
-    color: "#666",
-  },
-  description: {
-    fontSize: 14,
-    color: "#666",
-    lineHeight: 22,
-    marginBottom: 24,
-  },
-  ingredientsSection: {
-    marginBottom: 24,
+  section: {
+    marginBottom: 30,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "bold",
     color: "#333",
     marginBottom: 16,
   },
-  ingredientsScroll: {
-    marginHorizontal: -20,
-    paddingHorizontal: 20,
-  },
-  ingredientsList: {
+  ingredientItem: {
     flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 12,
     gap: 12,
-    paddingRight: 20,
   },
-  ingredient: {
-    alignItems: "center",
-    width: 70,
+  ingredientBullet: {
+    fontSize: 16,
+    color: "#ff6b35",
+    fontWeight: "bold",
+    marginTop: 2,
   },
-  ingredientIcon: {
-    width: 50,
-    height: 50,
-    backgroundColor: "#fff7ed",
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  ingredientEmoji: {
-    fontSize: 20,
-  },
-  ingredientName: {
-    fontSize: 10,
+  ingredientText: {
+    fontSize: 16,
     color: "#333",
-    textAlign: "center",
-    fontWeight: "500",
-    marginBottom: 2,
+    flex: 1,
+    lineHeight: 24,
   },
-  ingredientMeasure: {
-    fontSize: 8,
-    color: "#999",
-    textAlign: "center",
-  },
-  instructionsSection: {
-    marginBottom: 24,
-  },
-  videoThumbnail: {
-    position: "relative",
+  instructionItem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
     marginBottom: 16,
-    borderRadius: 12,
-    overflow: "hidden",
+    gap: 12,
   },
-  videoImage: {
-    width: "100%",
-    height: 180,
-  },
-  playButton: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: [{ translateX: -25 }, { translateY: -25 }],
-    width: 50,
-    height: 50,
-    backgroundColor: "rgba(0,0,0,0.7)",
-    borderRadius: 25,
+  instructionNumber: {
+    width: 28,
+    height: 28,
+    backgroundColor: "#ff6b35",
+    borderRadius: 14,
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 2,
   },
-  playIcon: {
-    fontSize: 18,
-    color: "white",
-    marginLeft: 3,
-  },
-  videoLabel: {
-    position: "absolute",
-    bottom: 12,
-    left: 12,
-    color: "white",
+  instructionNumberText: {
     fontSize: 14,
-    fontWeight: "600",
-    backgroundColor: "rgba(0,0,0,0.5)",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    color: "white",
+    fontWeight: "bold",
   },
   instructionText: {
-    fontSize: 14,
-    color: "#666",
-    lineHeight: 22,
-  },
-  bottomAction: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "white",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    paddingBottom: 30,
-    borderTopWidth: 1,
-    borderTopColor: "#f0f0f0",
-  },
-  startButton: {
-    backgroundColor: "#ff6b35",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  startButtonText: {
-    color: "white",
     fontSize: 16,
-    fontWeight: "600",
+    color: "#333",
+    flex: 1,
+    lineHeight: 24,
+  },
+  bottomSpace: {
+    height: 100,
   },
 })

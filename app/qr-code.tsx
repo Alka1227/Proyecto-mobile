@@ -1,72 +1,230 @@
 "use client"
 
 import { useRouter } from "expo-router"
+import { useState } from "react"
 import {
-    Dimensions,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Dimensions,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import BottomNavigation from "../components/BottomNavigation"
+import { useFoodContext } from "../contexts/FoodContext"
 
 const { width } = Dimensions.get("window")
 
 export default function QRCodeScreen() {
   const router = useRouter()
+  const { addFoodItem } = useFoodContext()
+  const [showCamera, setShowCamera] = useState(false)
+  const [foodName, setFoodName] = useState("")
+  const [price, setPrice] = useState("")
+  const [weight, setWeight] = useState("")
+  const [calories, setCalories] = useState("")
+
+  const openCamera = () => {
+    setShowCamera(true)
+  }
+
+  const closeCamera = () => {
+    setShowCamera(false)
+  }
+
+  const getRandomColor = () => {
+    const colors = ["#fef3c7", "#fed7aa", "#fecaca", "#ddd6fe", "#fde68a", "#fbb6ce", "#a7f3d0"]
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
+
+  const getFoodIcon = (name: string) => {
+    const nameLower = name.toLowerCase()
+    if (nameLower.includes("tomato")) return "🍅"
+    if (nameLower.includes("chicken")) return "🍗"
+    if (nameLower.includes("meat") || nameLower.includes("beef")) return "🥩"
+    if (nameLower.includes("fish")) return "🐟"
+    if (nameLower.includes("egg")) return "🥚"
+    if (nameLower.includes("milk")) return "🥛"
+    if (nameLower.includes("cheese")) return "🧀"
+    if (nameLower.includes("bread")) return "🍞"
+    if (nameLower.includes("apple")) return "🍎"
+    if (nameLower.includes("banana")) return "🍌"
+    return "🥘"
+  }
+
+  const calculateExpiryTime = () => {
+    const days = Math.floor(Math.random() * 14) + 1
+    return `${days} day${days > 1 ? "s" : ""}`
+  }
+
+  const handleAddFood = () => {
+    if (!foodName.trim()) {
+      Alert.alert("Error", "Please enter a food name")
+      return
+    }
+
+    const newFoodItem = {
+      name: foodName.trim(),
+      time: calculateExpiryTime(),
+      color: getRandomColor(),
+      icon: getFoodIcon(foodName),
+      price,
+      weight,
+      calories,
+    }
+
+    addFoodItem(newFoodItem)
+
+    Alert.alert("Success!", `${foodName} has been added to your food manager`, [
+      {
+        text: "OK",
+        onPress: () => router.push("/food-manager"),
+      },
+    ])
+  }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <Text style={styles.backIcon}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Escanear QR</Text>
-        </View>
-
-        <View style={styles.content}>
-          <Text style={styles.description}>
-            Escanea el código QR de tu refrigerador para agregar ingredientes automáticamente
-          </Text>
-
-          <View style={styles.qrContainer}>
-            <View style={styles.qrCode}>
-              <Text style={styles.qrText}>📱</Text>
-            </View>
-            <Text style={styles.qrLabel}>Coloca el QR aquí</Text>
-          </View>
-        </View>
-
-        <View style={styles.formSection}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Nombre del Alimento</Text>
-            <TextInput style={styles.input} placeholder="Ej. Tomate" />
+    <View style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardView}>
+          <View style={styles.header}>
+            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+              <Text style={styles.backIcon}>←</Text>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Scan QR Code</Text>
           </View>
 
-          <View style={styles.inputRow}>
-            <View style={styles.smallInputGroup}>
-              <Text style={styles.smallLabel}>Precio</Text>
-              <TextInput style={styles.smallInput} placeholder="$0.00" keyboardType="numeric" />
-            </View>
-            <View style={styles.smallInputGroup}>
-              <Text style={styles.smallLabel}>Peso</Text>
-              <TextInput style={styles.smallInput} placeholder="gr" keyboardType="numeric" />
-            </View>
-            <View style={styles.smallInputGroup}>
-              <Text style={styles.smallLabel}>Calorías</Text>
-              <TextInput style={styles.smallInput} placeholder="kcal" keyboardType="numeric" />
-            </View>
-          </View>
-        </View>
+          <ScrollView
+            style={styles.scrollView}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={styles.content}>
+              <Text style={styles.description}>
+                Scan the QR code of your refrigerator to add ingredients automatically
+              </Text>
 
-        <TouchableOpacity style={styles.addButton} onPress={() => router.push("../food-manager")}>
-          <Text style={styles.addButtonText}>Agregar Alimento</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
+              <TouchableOpacity style={styles.qrContainer} onPress={openCamera}>
+                <View style={styles.qrCode}>
+                  <Text style={styles.qrText}>📱</Text>
+                  <Text style={styles.qrSubtext}>Tap to scan</Text>
+                </View>
+                <Text style={styles.qrLabel}>Place QR code here</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.formSection}>
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Food Name *</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter food name"
+                  value={foodName}
+                  onChangeText={setFoodName}
+                  returnKeyType="next"
+                />
+              </View>
+
+              <View style={styles.inputRow}>
+                <View style={styles.smallInputGroup}>
+                  <Text style={styles.smallLabel}>Price</Text>
+                  <TextInput
+                    style={styles.smallInput}
+                    placeholder="$0.00"
+                    value={price}
+                    onChangeText={setPrice}
+                    keyboardType="numeric"
+                    returnKeyType="next"
+                  />
+                </View>
+                <View style={styles.smallInputGroup}>
+                  <Text style={styles.smallLabel}>Weight</Text>
+                  <TextInput
+                    style={styles.smallInput}
+                    placeholder="0g"
+                    value={weight}
+                    onChangeText={setWeight}
+                    returnKeyType="next"
+                  />
+                </View>
+                <View style={styles.smallInputGroup}>
+                  <Text style={styles.smallLabel}>Calories</Text>
+                  <TextInput
+                    style={styles.smallInput}
+                    placeholder="0 cal"
+                    value={calories}
+                    onChangeText={setCalories}
+                    keyboardType="numeric"
+                    returnKeyType="done"
+                  />
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity style={styles.addButton} onPress={handleAddFood}>
+                <Text style={styles.addButtonText}>Add Food</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Extra space for bottom navigation */}
+            <View style={styles.bottomSpace} />
+          </ScrollView>
+        </KeyboardAvoidingView>
+
+        {/* Camera Modal */}
+        <Modal visible={showCamera} animationType="slide" presentationStyle="fullScreen">
+          <View style={styles.cameraContainer}>
+            <SafeAreaView style={styles.cameraContent}>
+              <View style={styles.cameraHeader}>
+                <TouchableOpacity style={styles.closeButton} onPress={closeCamera}>
+                  <Text style={styles.closeButtonText}>✕</Text>
+                </TouchableOpacity>
+                <Text style={styles.cameraTitle}>Scan QR Code</Text>
+                <View style={styles.placeholder} />
+              </View>
+
+              <View style={styles.cameraViewport}>
+                <View style={styles.cameraFrame}>
+                  <Text style={styles.cameraText}>📷</Text>
+                  <Text style={styles.cameraInstructions}>Position QR code within the frame</Text>
+                </View>
+
+                <View style={styles.qrFrame}>
+                  <View style={[styles.corner, styles.topLeft]} />
+                  <View style={[styles.corner, styles.topRight]} />
+                  <View style={[styles.corner, styles.bottomLeft]} />
+                  <View style={[styles.corner, styles.bottomRight]} />
+                </View>
+              </View>
+
+              <View style={styles.cameraActions}>
+                <TouchableOpacity
+                  style={styles.simulateButton}
+                  onPress={() => {
+                    setFoodName("Scanned Food Item")
+                    setPrice("$5.99")
+                    setWeight("250g")
+                    setCalories("150")
+                    closeCamera()
+                  }}
+                >
+                  <Text style={styles.simulateButtonText}>Simulate Scan</Text>
+                </TouchableOpacity>
+              </View>
+            </SafeAreaView>
+          </View>
+        </Modal>
+
+        <BottomNavigation />
+      </SafeAreaView>
+    </View>
   )
 }
 
@@ -74,14 +232,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "white",
-    paddingHorizontal: 20,
   },
-  scroll: {
-    paddingBottom: 40,
+  safeArea: {
+    flex: 1,
+  },
+  keyboardView: {
+    flex: 1,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
+    paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 20,
   },
@@ -100,8 +261,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginLeft: 16,
   },
+  scrollView: {
+    flex: 1,
+  },
   content: {
     alignItems: "center",
+    paddingHorizontal: 20,
     marginBottom: 40,
   },
   description: {
@@ -128,12 +293,18 @@ const styles = StyleSheet.create({
   },
   qrText: {
     fontSize: 48,
+    marginBottom: 8,
+  },
+  qrSubtext: {
+    fontSize: 14,
+    color: "#6b7280",
   },
   qrLabel: {
     fontSize: 14,
     color: "#6b7280",
   },
   formSection: {
+    paddingHorizontal: 20,
     marginBottom: 40,
   },
   inputGroup: {
@@ -151,7 +322,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
+    fontSize: 16,
   },
   inputRow: {
     flexDirection: "row",
@@ -171,16 +343,129 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
+    fontSize: 14,
+  },
+  buttonContainer: {
+    paddingHorizontal: 20,
   },
   addButton: {
     backgroundColor: "#ff6b35",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",
-    marginBottom: 20,
   },
   addButtonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  bottomSpace: {
+    height: 100,
+  },
+  // Camera Modal Styles
+  cameraContainer: {
+    flex: 1,
+    backgroundColor: "black",
+  },
+  cameraContent: {
+    flex: 1,
+  },
+  cameraHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  closeButton: {
+    width: 40,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: 20,
+  },
+  closeButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  cameraTitle: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  placeholder: {
+    width: 40,
+  },
+  cameraViewport: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+  },
+  cameraFrame: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cameraText: {
+    fontSize: 80,
+    marginBottom: 20,
+  },
+  cameraInstructions: {
+    color: "white",
+    fontSize: 16,
+    textAlign: "center",
+  },
+  qrFrame: {
+    position: "absolute",
+    width: 250,
+    height: 250,
+  },
+  corner: {
+    position: "absolute",
+    width: 30,
+    height: 30,
+    borderColor: "#ff6b35",
+    borderWidth: 3,
+  },
+  topLeft: {
+    top: 0,
+    left: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+  },
+  topRight: {
+    top: 0,
+    right: 0,
+    borderLeftWidth: 0,
+    borderBottomWidth: 0,
+  },
+  bottomLeft: {
+    bottom: 0,
+    left: 0,
+    borderRightWidth: 0,
+    borderTopWidth: 0,
+  },
+  bottomRight: {
+    bottom: 0,
+    right: 0,
+    borderLeftWidth: 0,
+    borderTopWidth: 0,
+  },
+  cameraActions: {
+    paddingHorizontal: 20,
+    paddingVertical: 30,
+    alignItems: "center",
+  },
+  simulateButton: {
+    backgroundColor: "#ff6b35",
+    paddingHorizontal: 40,
+    paddingVertical: 16,
+    borderRadius: 25,
+  },
+  simulateButtonText: {
     color: "white",
     fontSize: 16,
     fontWeight: "600",

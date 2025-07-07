@@ -18,6 +18,9 @@ export default function OnboardingScreen() {
             <Text style={styles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Refrigerator</Text>
+          <TouchableOpacity style={styles.menuButton} onPress={() => router.push("/menu")}>
+            <Text style={styles.menuIcon}>☰</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Main Content */}
@@ -41,11 +44,11 @@ export default function OnboardingScreen() {
 
         {/* Bottom Buttons */}
         <View style={styles.footer}>
-          <TouchableOpacity style={styles.scanButton} onPress={() => router.push("/qr-code")}>
+          <TouchableOpacity style={styles.scanButton} onPress={() => router.push("/home")}>
             <Text style={styles.scanButtonText}>Scan by QR code</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.searchButton} onPress={() => router.push("/search")}>
+          <TouchableOpacity style={styles.searchButton} onPress={() => router.push("/home")}>
             <Text style={styles.searchButtonText}>Search Near by Device</Text>
           </TouchableOpacity>
         </View>
@@ -85,6 +88,17 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "600",
     marginLeft: 8,
+  },
+  menuButton: {
+    width: 40,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  menuIcon: {
+    fontSize: 20,
+    color: "white",
+    fontWeight: "600",
   },
   content: {
     flex: 1,

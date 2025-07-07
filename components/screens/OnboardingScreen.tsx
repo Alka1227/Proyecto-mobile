@@ -1,38 +1,40 @@
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+"use client"
 
-const { width, height } = Dimensions.get("window")
+import { useRouter } from "expo-router"
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
 
-export default function OnboardingScreen({ navigation }: any) {
+export default function OnboardingScreen() {
+  const router = useRouter()
+
+  const handleAddRecipe = () => {
+    router.push("/home")
+  }
+
+  const handleSkip = () => {
+    router.push("/home")
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backIcon}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Refrigerator</Text>
+        <View style={styles.indicator} />
+        <Text style={styles.headerText}>JhotPot</Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.iconContainer}>
-          <View style={styles.refrigeratorIcon}>
-            <View style={styles.fridgeBody}>
-              <View style={styles.fridgeHandle} />
-              <View style={styles.fridgeShelf} />
-            </View>
-          </View>
+          <View style={styles.icon} />
         </View>
-
-        <Text style={styles.title}>Let's Add your{"\n"}Refrigerator</Text>
-        <Text style={styles.description}>You can search near by device, or{"\n"}scan by QR code</Text>
+        <Text style={styles.title}>Let's Add your first recipe</Text>
+        <Text style={styles.description}>You can easily add your favorite recipe and share with your friends</Text>
       </View>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.scanButton} onPress={() => navigation.navigate("QRCode")}>
-          <Text style={styles.scanButtonText}>Scan by QR code</Text>
+        <TouchableOpacity onPress={handleSkip}>
+          <Text style={styles.skipText}>Skip this step</Text>
         </TouchableOpacity>
-
-        <TouchableOpacity style={styles.searchButton} onPress={() => navigation.navigate("Search")}>
-          <Text style={styles.searchButtonText}>Search Near by Device</Text>
+        <TouchableOpacity style={styles.button} onPress={handleAddRecipe}>
+          <Text style={styles.buttonText}>Add New Recipe</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -41,114 +43,81 @@ export default function OnboardingScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: {
-    width: width,
-    height: height,
-    backgroundColor: "#ff6b35",
-    paddingHorizontal: 24,
-    paddingTop: 60,
-    paddingBottom: 40,
+    width: 160,
+    height: 300,
+    backgroundColor: "#f97316",
+    borderRadius: 20,
+    padding: 16,
+    justifyContent: "space-between",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 60,
+    gap: 8,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  backIcon: {
-    fontSize: 20,
-    color: "white",
-    fontWeight: "600",
-  },
-  headerTitle: {
-    fontSize: 18,
-    color: "white",
-    fontWeight: "600",
-    marginLeft: 8,
-  },
-  content: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconContainer: {
-    marginBottom: 40,
-  },
-  refrigeratorIcon: {
-    width: 120,
-    height: 120,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  fridgeBody: {
-    width: 60,
-    height: 80,
+  indicator: {
+    width: 4,
+    height: 16,
     backgroundColor: "white",
-    borderRadius: 8,
-    position: "relative",
-  },
-  fridgeHandle: {
-    position: "absolute",
-    right: -4,
-    top: 15,
-    width: 3,
-    height: 20,
-    backgroundColor: "#ddd",
     borderRadius: 2,
   },
-  fridgeShelf: {
-    position: "absolute",
-    bottom: 25,
-    left: 8,
-    right: 8,
-    height: 2,
-    backgroundColor: "#eee",
+  headerText: {
+    color: "white",
+    fontSize: 12,
+  },
+  content: {
+    alignItems: "center",
+  },
+  iconContainer: {
+    width: 48,
+    height: 48,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  icon: {
+    width: 24,
+    height: 24,
+    backgroundColor: "white",
+    borderRadius: 6,
   },
   title: {
-    fontSize: 28,
-    fontWeight: "bold",
     color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 16,
-    lineHeight: 36,
+    marginBottom: 8,
   },
   description: {
-    fontSize: 16,
     color: "rgba(255,255,255,0.8)",
+    fontSize: 12,
     textAlign: "center",
-    lineHeight: 24,
+    lineHeight: 16,
   },
   footer: {
-    gap: 16,
+    gap: 12,
   },
-  scanButton: {
-    backgroundColor: "transparent",
-    borderWidth: 2,
-    borderColor: "white",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
+  skipText: {
+    color: "rgba(255,255,255,0.6)",
+    fontSize: 10,
+    textAlign: "center",
   },
-  scanButtonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  searchButton: {
+  button: {
     backgroundColor: "white",
-    paddingVertical: 16,
+    paddingVertical: 12,
     borderRadius: 12,
     alignItems: "center",
   },
-  searchButtonText: {
-    color: "#ff6b35",
-    fontSize: 16,
+  buttonText: {
+    color: "#f97316",
     fontWeight: "600",
+    fontSize: 14,
   },
 })

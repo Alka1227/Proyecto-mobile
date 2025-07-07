@@ -1,0 +1,324 @@
+"use client"
+
+import { Ionicons } from "@expo/vector-icons"
+import { useRouter } from "expo-router"
+import { useState } from "react"
+import { Dimensions, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import MainBottomNavigation from "../components/MainBottomNavigation"
+
+const { width, height } = Dimensions.get("window")
+
+export default function HomeScreen() {
+  const router = useRouter()
+  const [sidebarVisible, setSidebarVisible] = useState(false)
+
+  const categories = [
+    { name: "Milk", icon: "🥛", color: "#E3F2FD" },
+    { name: "Bread", icon: "🍞", color: "#FFF3E0" },
+    { name: "Meat", icon: "🥩", color: "#FFEBEE" },
+    { name: "Chinese", icon: "🥢", color: "#E8F5E8" },
+  ]
+
+  const sidebarItems = [
+    { title: "What's New Refrigerator", icon: "❄️" },
+    { title: "Popular Recipes", icon: "🔥" },
+    { title: "Quick Meals", icon: "⚡" },
+    { title: "Healthy Options", icon: "🥗" },
+    { title: "Desserts", icon: "🍰" },
+  ]
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Sidebar */}
+      {sidebarVisible && (
+        <>
+          <TouchableOpacity style={styles.overlay} onPress={() => setSidebarVisible(false)} />
+          <View style={styles.sidebar}>
+            <ScrollView style={styles.sidebarContent}>
+              {sidebarItems.map((item, index) => (
+                <TouchableOpacity key={index} style={styles.sidebarItem}>
+                  <Text style={styles.sidebarIcon}>{item.icon}</Text>
+                  <Text style={styles.sidebarText}>{item.title}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </>
+      )}
+
+      {/* Main Content */}
+      <View style={styles.mainContent}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.menuButton} onPress={() => setSidebarVisible(true)}>
+            <Ionicons name="menu" size={24} color="#666" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.searchButton} onPress={() => router.push("/search")}>
+            <Ionicons name="search" size={24} color="#666" />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+          {/* Title */}
+          <View style={styles.titleContainer}>
+            <Text style={styles.title}>
+              Simple recipe with your <Text style={styles.titleHighlight}>fridge's</Text>
+            </Text>
+            <Text style={styles.titleSecond}>ingredients</Text>
+          </View>
+
+          {/* Categories */}
+          <View style={styles.categoriesContainer}>
+            {categories.map((category, index) => (
+              <TouchableOpacity key={index} style={styles.categoryItem}>
+                <View style={[styles.categoryIcon, { backgroundColor: category.color }]}>
+                  <Text style={styles.categoryEmoji}>{category.icon}</Text>
+                </View>
+                <Text style={styles.categoryName}>{category.name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Featured Recipe Card */}
+          <View style={styles.recipeCard}>
+            <View style={styles.recipeImageContainer}>
+              <View style={styles.recipeImageCircle}>
+                <Image
+                  source={{
+                    uri: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=120&h=120&fit=crop",
+                  }}
+                  style={styles.recipeImage}
+                />
+              </View>
+            </View>
+
+            <View style={styles.recipeContent}>
+              <Text style={styles.recipeTitle}>Hot & Prawn Noodles</Text>
+              <Text style={styles.recipeDescription}>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
+                dolore magna aliqua.
+              </Text>
+
+              <View style={styles.recipeStats}>
+                <View style={styles.statItem}>
+                  <Ionicons name="time-outline" size={16} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.statText}>20 min</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Ionicons name="people-outline" size={16} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.statText}>3 svg</Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.viewRecipeButton}
+                onPress={() => router.push("/recipe-detail?id=1&name=Hot & Prawn Noodles")}
+              >
+                <Text style={styles.viewRecipeText}>View Recipe</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Green accent */}
+            <View style={styles.recipeAccent} />
+          </View>
+
+          {/* Extra space for bottom navigation */}
+          <View style={styles.bottomSpace} />
+        </ScrollView>
+
+        <MainBottomNavigation activeTab="home" />
+      </View>
+    </SafeAreaView>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FAFAFA",
+  },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    zIndex: 1,
+  },
+  sidebar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: 280,
+    height: height,
+    backgroundColor: "#F5F5F5",
+    zIndex: 2,
+    paddingTop: 60,
+  },
+  sidebarContent: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  sidebarItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E0E0E0",
+  },
+  sidebarIcon: {
+    fontSize: 20,
+    marginRight: 15,
+  },
+  sidebarText: {
+    fontSize: 16,
+    color: "#333",
+    fontWeight: "500",
+  },
+  mainContent: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+  },
+  menuButton: {
+    padding: 5,
+  },
+  searchButton: {
+    padding: 5,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  titleContainer: {
+    marginBottom: 30,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#333",
+    lineHeight: 32,
+  },
+  titleHighlight: {
+    color: "#FF6B35",
+  },
+  titleSecond: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#333",
+  },
+  categoriesContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 30,
+  },
+  categoryItem: {
+    alignItems: "center",
+  },
+  categoryIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  categoryEmoji: {
+    fontSize: 24,
+  },
+  categoryName: {
+    fontSize: 12,
+    color: "#666",
+    fontWeight: "500",
+  },
+  recipeCard: {
+    backgroundColor: "#FF8A65",
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 30,
+    position: "relative",
+    overflow: "hidden",
+  },
+  recipeImageContainer: {
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  recipeImageCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: "white",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  recipeImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+  },
+  recipeContent: {
+    alignItems: "center",
+  },
+  recipeTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "white",
+    marginBottom: 10,
+    textAlign: "center",
+  },
+  recipeDescription: {
+    fontSize: 14,
+    color: "rgba(255,255,255,0.9)",
+    textAlign: "center",
+    lineHeight: 20,
+    marginBottom: 20,
+  },
+  recipeStats: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 20,
+    marginBottom: 20,
+  },
+  statItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  statText: {
+    color: "rgba(255,255,255,0.9)",
+    fontSize: 14,
+  },
+  viewRecipeButton: {
+    backgroundColor: "#FF5722",
+    paddingHorizontal: 30,
+    paddingVertical: 12,
+    borderRadius: 25,
+  },
+  viewRecipeText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  recipeAccent: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 8,
+    backgroundColor: "#4CAF50",
+  },
+  bottomSpace: {
+    height: 100,
+  },
+})
