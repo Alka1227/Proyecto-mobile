@@ -2,10 +2,24 @@
 
 import { Ionicons } from "@expo/vector-icons"
 import { usePathname, useRouter } from "expo-router"
+import type { ComponentProps } from "react"
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native"
 
 interface MainBottomNavigationProps {
   activeTab?: string
+}
+
+type IoniconName = ComponentProps<typeof Ionicons>["name"]
+
+// Tipamos solo rutas válidas del router
+type ValidRoutes = "/home" | "/profile" | "/saved-recipes" | "/menu"
+
+interface NavItem {
+  id: string
+  label: string
+  icon: IoniconName
+  iconOutline: IoniconName
+  route: ValidRoutes
 }
 
 export default function MainBottomNavigation({ activeTab }: MainBottomNavigationProps) {
@@ -22,7 +36,7 @@ export default function MainBottomNavigation({ activeTab }: MainBottomNavigation
 
   const currentTab = getActiveTab()
 
-  const navItems = [
+  const navItems: NavItem[] = [
     {
       id: "home",
       label: "Home",
@@ -58,7 +72,7 @@ export default function MainBottomNavigation({ activeTab }: MainBottomNavigation
       {navItems.map((item) => {
         const isActive = currentTab === item.id
         return (
-          <TouchableOpacity key={item.id} style={styles.navItem} onPress={() => router.push(item.route as any)}>
+          <TouchableOpacity key={item.id} style={styles.navItem} onPress={() => router.push(item.route)}>
             <Ionicons name={isActive ? item.icon : item.iconOutline} size={24} color={isActive ? "#FF6B35" : "#999"} />
             <Text style={[styles.navText, isActive && styles.navTextActive]}>{item.label}</Text>
           </TouchableOpacity>
