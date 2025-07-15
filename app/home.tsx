@@ -14,17 +14,9 @@ export default function HomeScreen() {
 
   const categories = [
     { name: "Milk", icon: "🥛", color: "#E3F2FD" },
-    { name: "Bread", icon: "🍞", color: "#FFF3E0" },
+    { name: "Burger", icon: "🍔", color: "#FFF3E0" },
     { name: "Meat", icon: "🥩", color: "#FFEBEE" },
     { name: "Chinese", icon: "🥢", color: "#E8F5E8" },
-  ]
-
-  const sidebarItems = [
-    { title: "What's New Refrigerator", icon: "❄️" },
-    { title: "Popular Recipes", icon: "🔥" },
-    { title: "Quick Meals", icon: "⚡" },
-    { title: "Healthy Options", icon: "🥗" },
-    { title: "Desserts", icon: "🍰" },
   ]
 
   return (
@@ -34,14 +26,36 @@ export default function HomeScreen() {
         <>
           <TouchableOpacity style={styles.overlay} onPress={() => setSidebarVisible(false)} />
           <View style={styles.sidebar}>
-            <ScrollView style={styles.sidebarContent}>
-              {sidebarItems.map((item, index) => (
-                <TouchableOpacity key={index} style={styles.sidebarItem}>
-                  <Text style={styles.sidebarIcon}>{item.icon}</Text>
-                  <Text style={styles.sidebarText}>{item.title}</Text>
+            <View style={styles.sidebarHeader}>
+              <TouchableOpacity style={styles.sidebarMenuButton} onPress={() => setSidebarVisible(false)}>
+                <Ionicons name="menu" size={24} color="#666" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sidebarSearchButton} onPress={() => router.push("/search")}>
+                <Ionicons name="search" size={24} color="#666" />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.sidebarContent}>
+              <View style={styles.verticalTextContainer}>
+                <Text style={styles.verticalText}>What's New Refrigerator</Text>
+              </View>
+              <View style={styles.sidebarItems}>
+                <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/search")}>
+                  <View style={styles.verticalTextContainer}>
+                    <Text style={styles.verticalText}> Search </Text>
+                  </View>
                 </TouchableOpacity>
-              ))}
-            </ScrollView>
+                <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/drinks")}>
+                  <View style={styles.verticalTextContainer}>
+                    <Text style={styles.verticalText}> Drink </Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/food-manager")}>
+                  <View style={styles.verticalTextContainer}>
+                    <Text style={styles.verticalText}> Food </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         </>
       )}
@@ -70,7 +84,7 @@ export default function HomeScreen() {
           {/* Categories */}
           <View style={styles.categoriesContainer}>
             {categories.map((category, index) => (
-              <TouchableOpacity key={index} style={styles.categoryItem}>
+              <TouchableOpacity key={index} style={styles.categoryItem} onPress={() => router.push("/category")}>
                 <View style={[styles.categoryIcon, { backgroundColor: category.color }]}>
                   <Text style={styles.categoryEmoji}>{category.icon}</Text>
                 </View>
@@ -91,25 +105,23 @@ export default function HomeScreen() {
                 />
               </View>
             </View>
-
             <View style={styles.recipeContent}>
-              <Text style={styles.recipeTitle}>Hot & Prawn Noodles</Text>
+              <Text style={styles.servingLabel}>1 Serving</Text>
+              <Text style={styles.recipeTitle}>Hot & Prawn{"\n"}Noodles</Text>
               <Text style={styles.recipeDescription}>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
                 dolore magna aliqua.
               </Text>
-
               <View style={styles.recipeStats}>
                 <View style={styles.statItem}>
                   <Ionicons name="time-outline" size={16} color="rgba(255,255,255,0.9)" />
                   <Text style={styles.statText}>20 min</Text>
                 </View>
                 <View style={styles.statItem}>
-                  <Ionicons name="people-outline" size={16} color="rgba(255,255,255,0.9)" />
-                  <Text style={styles.statText}>3 svg</Text>
+                  <Ionicons name="scale-outline" size={16} color="rgba(255,255,255,0.9)" />
+                  <Text style={styles.statText}>1 kg</Text>
                 </View>
               </View>
-
               <TouchableOpacity
                 style={styles.viewRecipeButton}
                 onPress={() => router.push("/recipe-detail?id=1&name=Hot & Prawn Noodles")}
@@ -117,12 +129,10 @@ export default function HomeScreen() {
                 <Text style={styles.viewRecipeText}>View Recipe</Text>
               </TouchableOpacity>
             </View>
-
             {/* Green accent */}
             <View style={styles.recipeAccent} />
           </View>
 
-          {/* Extra space for bottom navigation */}
           <View style={styles.bottomSpace} />
         </ScrollView>
 
@@ -150,31 +160,45 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     left: 0,
-    width: 280,
+    width: 80,
     height: height,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#F8F8F8",
     zIndex: 2,
     paddingTop: 60,
   },
+  sidebarHeader: {
+    alignItems: "center",
+    paddingVertical: 20,
+  },
+  sidebarMenuButton: {
+    padding: 8,
+  },
+  sidebarSearchButton: {
+    padding: 8,
+  },
   sidebarContent: {
     flex: 1,
-    paddingHorizontal: 20,
+    alignItems: "center",
+    paddingTop: 40,
+  },
+  verticalTextContainer: {
+    transform: [{ rotate: "90deg" }],
+    marginBottom: 20,
+  },
+  verticalText: {
+    fontSize: 14,
+    color: "#666",
+    fontWeight: "500",
+    letterSpacing: 1,
+  },
+  sidebarItems: {
+    flex: 1,
+    alignItems: "center",
+    paddingTop: 20,
   },
   sidebarItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
-  },
-  sidebarIcon: {
-    fontSize: 20,
-    marginRight: 15,
-  },
-  sidebarText: {
-    fontSize: 16,
-    color: "#333",
-    fontWeight: "500",
+    padding: 8,
+    marginBottom: 20,
   },
   mainContent: {
     flex: 1,
@@ -270,12 +294,19 @@ const styles = StyleSheet.create({
   recipeContent: {
     alignItems: "center",
   },
+  servingLabel: {
+    fontSize: 14,
+    color: "rgba(255,255,255,0.9)",
+    marginBottom: 8,
+    fontWeight: "500",
+  },
   recipeTitle: {
-    fontSize: 22,
+    fontSize: 28,
     fontWeight: "bold",
     color: "white",
-    marginBottom: 10,
+    marginBottom: 12,
     textAlign: "center",
+    lineHeight: 32,
   },
   recipeDescription: {
     fontSize: 14,

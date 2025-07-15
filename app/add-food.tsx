@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import BottomNavigation from "../components/BottomNavigation"
+import MainBottomNavigation from "../components/MainBottomNavigation"
 import { useFoodContext } from "../contexts/FoodContext"
 
 const { width, height } = Dimensions.get("window")
@@ -227,7 +227,7 @@ export default function AddFoodScreen() {
           </View>
         </Modal>
 
-        <BottomNavigation />
+        <MainBottomNavigation activeTab="home" />
       </SafeAreaView>
     </View>
   )

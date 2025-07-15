@@ -188,18 +188,22 @@ const styles = StyleSheet.create({
     color: "#999",
   },
   categoriesScroll: {
+    maxHeight: 50,
     marginBottom: 20,
   },
   categoriesContainer: {
     paddingHorizontal: 20,
-    gap: 12,
+    alignItems: "center",
   },
   categoryButton: {
     backgroundColor: "#f5f5f5",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
-    marginRight: 8,
+    marginRight: 12,
+    minHeight: 40,
+    justifyContent: "center",
+    alignItems: "center",
   },
   activeCategoryButton: {
     backgroundColor: "#333",

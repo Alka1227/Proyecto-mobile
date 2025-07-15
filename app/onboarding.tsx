@@ -44,7 +44,7 @@ export default function OnboardingScreen() {
 
         {/* Bottom Buttons */}
         <View style={styles.footer}>
-          <TouchableOpacity style={styles.scanButton} onPress={() => router.push("/home")}>
+          <TouchableOpacity style={styles.scanButton} onPress={() => router.push("/qr-code")}>
             <Text style={styles.scanButtonText}>Scan by QR code</Text>
           </TouchableOpacity>
 

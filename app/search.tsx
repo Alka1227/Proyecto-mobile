@@ -1,5 +1,6 @@
 "use client"
 
+import { Ionicons } from "@expo/vector-icons"
 import { useRouter } from "expo-router"
 import { useEffect, useState } from "react"
 import {
@@ -15,14 +16,15 @@ import {
   View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import BottomNavigation from "../components/BottomNavigation"
+import MainBottomNavigation from "../components/MainBottomNavigation"
 import type { Recipe } from "../services/recipeApi"
 import { recipeApi } from "../services/recipeApi"
 
-const { width } = Dimensions.get("window")
+const { width, height } = Dimensions.get("window")
 
 export default function SearchScreen() {
   const router = useRouter()
+  const [sidebarVisible, setSidebarVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState("Chicken")
   const [searchResults, setSearchResults] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(false)
@@ -414,10 +416,49 @@ export default function SearchScreen() {
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
+        {/* Sidebar */}
+        {sidebarVisible && (
+          <>
+            <TouchableOpacity style={styles.overlay} onPress={() => setSidebarVisible(false)} />
+            <View style={styles.sidebar}>
+              <View style={styles.sidebarHeader}>
+                <TouchableOpacity style={styles.sidebarMenuButton} onPress={() => setSidebarVisible(false)}>
+                  <Ionicons name="menu" size={24} color="#666" />
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.sidebarSearchButton} onPress={() => router.push("/search")}>
+                  <Ionicons name="search" size={24} color="#666" />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.sidebarContent}>
+                <View style={styles.verticalTextContainer}>
+                  <Text style={styles.verticalText}>What's New Refrigerator</Text>
+                </View>
+                <View style={styles.sidebarItems}>
+                  <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/search")}>
+                    <View style={styles.verticalTextContainer}>
+                      <Text style={styles.verticalText}> Search </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/drinks")}>
+                    <View style={styles.verticalTextContainer}>
+                      <Text style={styles.verticalText}> Drink </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/food-manager")}>
+                    <View style={styles.verticalTextContainer}>
+                      <Text style={styles.verticalText}> Food </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </>
+        )}
+
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <Text style={styles.backIcon}>×</Text>
+          <TouchableOpacity style={styles.backButton} onPress={() => setSidebarVisible(true)}>
+            <Ionicons name="menu" size={24} color="#666" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Search filter</Text>
           <View style={styles.placeholder} />
@@ -642,7 +683,7 @@ export default function SearchScreen() {
           </SafeAreaView>
         </Modal>
 
-        <BottomNavigation />
+        <MainBottomNavigation activeTab="home" />
       </SafeAreaView>
     </View>
   )
@@ -655,6 +696,59 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    zIndex: 1,
+  },
+  sidebar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: 80,
+    height: height,
+    backgroundColor: "#F8F8F8",
+    zIndex: 2,
+    paddingTop: 60,
+  },
+  sidebarHeader: {
+    alignItems: "center",
+    paddingVertical: 20,
+  },
+  sidebarMenuButton: {
+    padding: 8,
+  },
+  sidebarSearchButton: {
+    padding: 8,
+  },
+  sidebarContent: {
+    flex: 1,
+    alignItems: "center",
+    paddingTop: 40,
+  },
+  verticalTextContainer: {
+    transform: [{ rotate: "90deg" }],
+    marginBottom: 20,
+  },
+  verticalText: {
+    fontSize: 14,
+    color: "#666",
+    fontWeight: "500",
+    letterSpacing: 1,
+  },
+  sidebarItems: {
+    flex: 1,
+    alignItems: "center",
+    paddingTop: 20,
+  },
+  sidebarItem: {
+    padding: 8,
+    marginBottom: 20,
   },
   header: {
     flexDirection: "row",

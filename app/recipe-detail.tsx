@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router"
 import { useEffect, useState } from "react"
 import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import BottomNavigation from "../components/BottomNavigation"
+import MainBottomNavigation from "../components/MainBottomNavigation"
 import { useSavedRecipes } from "../contexts/SavedRecipesContext"
 
 const { width, height } = Dimensions.get("window")
@@ -382,7 +382,7 @@ export default function RecipeDetailScreen() {
           <View style={styles.bottomSpace} />
         </ScrollView>
 
-        <BottomNavigation activeTab="home" />
+        <MainBottomNavigation activeTab="home" />
       </SafeAreaView>
     </View>
   )
