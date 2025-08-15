@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import BottomNavigation from "../components/BottomNavigation"
+import MainBottomNavigation from "../components/MainBottomNavigation"
 import { useFoodContext } from "../contexts/FoodContext"
 
 const { width } = Dimensions.get("window")
@@ -222,7 +222,7 @@ export default function QRCodeScreen() {
           </View>
         </Modal>
 
-        <BottomNavigation />
+        <MainBottomNavigation />
       </SafeAreaView>
     </View>
   )

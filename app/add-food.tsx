@@ -1,5 +1,5 @@
 "use client"
-
+import { Ionicons } from "@expo/vector-icons"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import {
@@ -44,7 +44,7 @@ export default function AddFoodScreen() {
   }
 
   const getFoodIcon = (name: string) => {
-    const nameLower = name.toLowerCase()
+    /*const nameLower = name.toLowerCase()
     if (nameLower.includes("tomato")) return "🍅"
     if (nameLower.includes("chicken")) return "🍗"
     if (nameLower.includes("meat") || nameLower.includes("beef")) return "🥩"
@@ -55,7 +55,8 @@ export default function AddFoodScreen() {
     if (nameLower.includes("bread")) return "🍞"
     if (nameLower.includes("apple")) return "🍎"
     if (nameLower.includes("banana")) return "🍌"
-    return "🥘"
+    return "🥘"*/
+    return name.toLowerCase()
   }
 
   const calculateExpiryTime = () => {
@@ -95,7 +96,7 @@ export default function AddFoodScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardView}>
           <View style={styles.header}>
             <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-              <Text style={styles.backIcon}>←</Text>
+              <Ionicons name="arrow-back" size={24} color="#333" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Add New Food</Text>
           </View>
@@ -111,10 +112,7 @@ export default function AddFoodScreen() {
               <TouchableOpacity style={styles.qrContainer} onPress={openCamera}>
                 <View style={styles.qrCode}>
                   <View style={styles.qrPattern}>
-                    <View style={styles.qrSquare} />
-                    <View style={styles.qrSquare} />
-                    <View style={styles.qrSquare} />
-                    <View style={styles.qrSquare} />
+                    <Ionicons name="qr-code-outline" size={40} color="#666" />
                   </View>
                   <Text style={styles.qrText}>Tap to scan</Text>
                 </View>
@@ -189,7 +187,7 @@ export default function AddFoodScreen() {
             <SafeAreaView style={styles.cameraContent}>
               <View style={styles.cameraHeader}>
                 <TouchableOpacity style={styles.closeButton} onPress={closeCamera}>
-                  <Text style={styles.closeButtonText}>✕</Text>
+                  <Ionicons name="close" size={24} color="white" />
                 </TouchableOpacity>
                 <Text style={styles.cameraTitle}>Scan Food QR Code</Text>
                 <View style={styles.placeholder} />
@@ -197,7 +195,7 @@ export default function AddFoodScreen() {
 
               <View style={styles.cameraViewport}>
                 <View style={styles.cameraFrame}>
-                  <Text style={styles.cameraText}>📷</Text>
+                  <Ionicons name="camera-outline" size={80} color="white" />
                   <Text style={styles.cameraInstructions}>Position food QR code within the frame</Text>
                 </View>
 
@@ -256,11 +254,11 @@ const styles = StyleSheet.create({
     height: 40,
     justifyContent: "center",
     alignItems: "center",
-  },
+  },/*
   backIcon: {
     fontSize: 20,
     fontWeight: "600",
-  },
+  },*/
   headerTitle: {
     fontSize: 20,
     fontWeight: "600",
@@ -296,17 +294,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   qrPattern: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    width: 60,
-    height: 60,
     marginBottom: 8,
-  },
-  qrSquare: {
-    width: 25,
-    height: 25,
-    backgroundColor: "#333",
-    margin: 2.5,
   },
   qrText: {
     fontSize: 12,
@@ -398,12 +386,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.2)",
     borderRadius: 20,
-  },
+  },/*
   closeButtonText: {
     color: "white",
     fontSize: 18,
     fontWeight: "600",
-  },
+  },*/
   cameraTitle: {
     color: "white",
     fontSize: 18,
@@ -421,15 +409,16 @@ const styles = StyleSheet.create({
   cameraFrame: {
     justifyContent: "center",
     alignItems: "center",
-  },
+  },/*
   cameraText: {
     fontSize: 80,
     marginBottom: 20,
-  },
+  },*/
   cameraInstructions: {
     color: "white",
     fontSize: 16,
     textAlign: "center",
+    marginTop: 20,
   },
   qrFrame: {
     position: "absolute",

@@ -4,7 +4,9 @@ import { Ionicons } from "@expo/vector-icons"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import { Dimensions, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { CategoryIcon } from "../components/icons/CategoryIcons"
 import MainBottomNavigation from "../components/MainBottomNavigation"
+
 
 const { width, height } = Dimensions.get("window")
 
@@ -13,10 +15,10 @@ export default function HomeScreen() {
   const [sidebarVisible, setSidebarVisible] = useState(false)
 
   const categories = [
-    { name: "Milk", icon: "🥛", color: "#E3F2FD" },
-    { name: "Burger", icon: "🍔", color: "#FFF3E0" },
-    { name: "Meat", icon: "🥩", color: "#FFEBEE" },
-    { name: "Chinese", icon: "🥢", color: "#E8F5E8" },
+    { name: "Milk", color: "#E3F2FD" },
+    { name: "Burger", color: "#FFF3E0" },
+    { name: "Meat", color: "#FFEBEE" },
+    { name: "Chinese", color: "#E8F5E8" },
   ]
 
   return (
@@ -35,9 +37,11 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.sidebarContent}>
-              <View style={styles.verticalTextContainer}>
-                <Text style={styles.verticalText}>What's New Refrigerator</Text>
-              </View>
+              <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/menu")}>
+                  <View style={styles.verticalTextContainer}>
+                    <Text style={styles.verticalText}>What's New Refrigerator</Text>
+                  </View>
+                </TouchableOpacity>
               <View style={styles.sidebarItems}>
                 <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/search")}>
                   <View style={styles.verticalTextContainer}>
@@ -85,9 +89,8 @@ export default function HomeScreen() {
           <View style={styles.categoriesContainer}>
             {categories.map((category, index) => (
               <TouchableOpacity key={index} style={styles.categoryItem} onPress={() => router.push("/category")}>
-                <View style={[styles.categoryIcon, { backgroundColor: category.color }]}>
-                  <Text style={styles.categoryEmoji}>{category.icon}</Text>
-                </View>
+                <CategoryIcon category={category.name} size={32} color="#FF6B35" 
+                backgroundColor={category.color} />
                 <Text style={styles.categoryName}>{category.name}</Text>
               </TouchableOpacity>
             ))}
@@ -244,7 +247,7 @@ const styles = StyleSheet.create({
   },
   categoryItem: {
     alignItems: "center",
-  },
+  },/*
   categoryIcon: {
     width: 60,
     height: 60,
@@ -255,11 +258,12 @@ const styles = StyleSheet.create({
   },
   categoryEmoji: {
     fontSize: 24,
-  },
+  },*/
   categoryName: {
     fontSize: 12,
     color: "#666",
     fontWeight: "500",
+    marginTop: 8,
   },
   recipeCard: {
     backgroundColor: "#FF8A65",

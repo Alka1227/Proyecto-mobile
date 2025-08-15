@@ -1,5 +1,6 @@
 "use client"
 
+import { Ionicons } from "@expo/vector-icons"
 import { useRouter } from "expo-router"
 import { useMemo, useState } from "react"
 import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
@@ -43,7 +44,7 @@ export default function SavedRecipesScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <Text style={styles.backIcon}>←</Text>
+            <Ionicons name="arrow-back" size={24} color="#333" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Saved</Text>
           <Text style={styles.recipeCount}>{savedRecipes.length} recipes</Text>
@@ -75,7 +76,7 @@ export default function SavedRecipesScreen() {
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
           {filteredRecipes.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>💝</Text>
+              <Ionicons name="heart-outline" size={64} color="#ccc" />
               <Text style={styles.emptyTitle}>
                 {selectedCategory === "All" ? "No saved recipes yet" : `No saved recipes in ${selectedCategory}`}
               </Text>
@@ -111,15 +112,15 @@ export default function SavedRecipesScreen() {
                     <Text style={styles.recipeName}>{recipe.name}</Text>
                     <View style={styles.recipeDetails}>
                       <View style={styles.detailItem}>
-                        <Text style={styles.detailIcon}>🕐</Text>
+                        <Ionicons name="time-outline" size={12} color="#666" />
                         <Text style={styles.detailText}>{recipe.time}</Text>
                       </View>
                       <View style={styles.detailItem}>
-                        <Text style={styles.detailIcon}>⚖️</Text>
+                        <Ionicons name="scale-outline" size={12} color="#666" />
                         <Text style={styles.detailText}>{recipe.weight}</Text>
                       </View>
                       <View style={styles.detailItem}>
-                        <Text style={styles.detailIcon}>⭐</Text>
+                        <Ionicons name="star" size={12} color="#FFD700" />
                         <Text style={styles.detailText}>{recipe.rating}</Text>
                       </View>
                     </View>
@@ -128,10 +129,10 @@ export default function SavedRecipesScreen() {
                   {/* Action Buttons */}
                   <View style={styles.actionButtons}>
                     <TouchableOpacity style={styles.actionButton} onPress={() => router.push("/share")}>
-                      <Text style={styles.shareIcon}>↗</Text>
+                      <Ionicons name="share-outline" size={16} color="#666" />
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.actionButton} onPress={() => handleRemoveRecipe(recipe.id)}>
-                      <Text style={styles.heartIcon}>♥</Text>
+                      <Ionicons name="heart" size={16} color="#ff6b35" />
                     </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
@@ -171,11 +172,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  backIcon: {
+  /*backIcon: {
     fontSize: 20,
     fontWeight: "600",
     color: "#333",
-  },
+  },*/
   headerTitle: {
     fontSize: 20,
     fontWeight: "600",
@@ -225,17 +226,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingVertical: 80,
-  },
+  },/*
   emptyIcon: {
     fontSize: 64,
     marginBottom: 20,
-  },
+  },*/
   emptyTitle: {
     fontSize: 18,
     fontWeight: "bold",
     color: "#333",
     marginBottom: 8,
     textAlign: "center",
+    marginTop: 8,
   },
   emptyDescription: {
     fontSize: 14,
@@ -301,10 +303,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-  },
+  },/*
   detailIcon: {
     fontSize: 12,
-  },
+  },*/
   detailText: {
     fontSize: 12,
     color: "#666",
@@ -319,7 +321,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
-  },
+  },/*
   shareIcon: {
     fontSize: 14,
     color: "#666",
@@ -327,7 +329,7 @@ const styles = StyleSheet.create({
   heartIcon: {
     fontSize: 14,
     color: "#ff6b35",
-  },
+  },*/
   bottomSpace: {
     height: 100,
   },

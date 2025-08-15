@@ -119,7 +119,7 @@ export default function ProfileScreen() {
                 style={styles.avatar}
               />
             </View>
-            <Text style={styles.name}>Anup Kanil Deb</Text>
+            <Text style={styles.name}>Marvin Ipsum</Text>
             <Text style={styles.role}>Chef BDO</Text>
 
             {/* Stats */}

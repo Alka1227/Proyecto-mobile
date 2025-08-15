@@ -28,7 +28,7 @@ export default function ProfilePostsScreen() {
                 <Text style={styles.avatarText}>AD</Text>
               </View>
             </View>
-            <Text style={styles.name}>Anna Sam Joe</Text>
+            <Text style={styles.name}>John Doe</Text>
             <Text style={styles.username}>@annasam</Text>
 
             <View style={styles.stats}>

@@ -5,6 +5,7 @@ import { useRouter } from "expo-router"
 import { useState } from "react"
 import { Alert, Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
+import { FoodIcon } from "../components/icons/FoodIcons"
 import MainBottomNavigation from "../components/MainBottomNavigation"
 import { useFoodContext } from "../contexts/FoodContext"
 
@@ -65,43 +66,6 @@ const ingredientMapping: { [key: string]: string } = {
   blueberries: "blueberry",
 }
 
-// Fallback emojis for when images fail
-const ingredientEmojis: { [key: string]: string } = {
-  tomato: "🍅",
-  onion: "🧅",
-  garlic: "🧄",
-  potato: "🥔",
-  carrot: "🥕",
-  pepper: "🌶️",
-  chicken: "🍗",
-  beef: "🥩",
-  meat: "🥩",
-  fish: "🐟",
-  rice: "🍚",
-  pasta: "🍝",
-  cheese: "🧀",
-  milk: "🥛",
-  egg: "🥚",
-  bread: "🍞",
-  apple: "🍎",
-  banana: "🍌",
-  orange: "🍊",
-  lettuce: "🥬",
-  cucumber: "🥒",
-  mushroom: "🍄",
-  spinach: "🥬",
-  broccoli: "🥦",
-  corn: "🌽",
-  beans: "🫘",
-  oil: "🫒",
-  butter: "🧈",
-  lemon: "🍋",
-  lime: "🍋",
-  avocado: "🥑",
-  strawberry: "🍓",
-  blueberry: "🫐",
-}
-
 export default function FoodManagerScreen() {
   const router = useRouter()
   const [sidebarVisible, setSidebarVisible] = useState(false)
@@ -132,11 +96,6 @@ export default function FoodManagerScreen() {
     return `https://spoonacular.com/cdn/ingredients_100x100/${mappedName}.jpg`
   }
 
-  const getFallbackEmoji = (ingredientName: string) => {
-    const cleanName = ingredientName.toLowerCase().trim()
-    return ingredientEmojis[cleanName] || ingredientEmojis[cleanName.split(" ")[0]] || "🥘"
-  }
-
   const handleImageError = (ingredientId: string) => {
     setImageErrors((prev) => ({ ...prev, [ingredientId]: true }))
   }
@@ -158,23 +117,31 @@ export default function FoodManagerScreen() {
                 </TouchableOpacity>
               </View>
               <View style={styles.sidebarContent}>
-                <View style={styles.verticalTextContainer}>
-                  <Text style={styles.verticalText}>What's New Refrigerator</Text>
+                <View style={styles.mainTextContainer}>
+                  <Text style={styles.mainVerticalText} numberOfLines={1}>
+                    What's New Refrigerator
+                  </Text>
                 </View>
                 <View style={styles.sidebarItems}>
                   <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/search")}>
-                    <View style={styles.verticalTextContainer}>
-                      <Text style={styles.verticalText}> Search </Text>
+                    <View style={styles.itemTextContainer}>
+                      <Text style={styles.itemVerticalText} numberOfLines={1}>
+                        Search
+                      </Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/drinks")}>
-                    <View style={styles.verticalTextContainer}>
-                      <Text style={styles.verticalText}> Drink </Text>
+                    <View style={styles.itemTextContainer}>
+                      <Text style={styles.itemVerticalText} numberOfLines={1}>
+                        Drink
+                      </Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.sidebarItem} onPress={() => router.push("/food-manager")}>
-                    <View style={styles.verticalTextContainer}>
-                      <Text style={styles.verticalText}> Food </Text>
+                    <View style={styles.itemTextContainer}>
+                      <Text style={styles.itemVerticalText} numberOfLines={1}>
+                        Food
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -191,7 +158,7 @@ export default function FoodManagerScreen() {
           <View style={styles.headerRight}>
             <Text style={styles.ingredientCount}>Items: {foodItems.length}</Text>
             <TouchableOpacity style={styles.addButton} onPress={() => router.push("/add-food")}>
-              <Text style={styles.addButtonText}>+</Text>
+              <Ionicons name="add" size={20} color="white" />
             </TouchableOpacity>
           </View>
         </View>
@@ -199,7 +166,7 @@ export default function FoodManagerScreen() {
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
           {foodItems.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>🥘</Text>
+              <Ionicons name="restaurant-outline" size={64} color="#ccc" />
               <Text style={styles.emptyTitle}>No food items yet</Text>
               <Text style={styles.emptyDescription}>Add your first food item to get started</Text>
               <TouchableOpacity style={styles.emptyButton} onPress={() => router.push("/add-food")}>
@@ -216,7 +183,7 @@ export default function FoodManagerScreen() {
                 >
                   <View style={[styles.ingredientIcon, { backgroundColor: ingredient.color }]}>
                     {imageErrors[ingredient.id] ? (
-                      <Text style={styles.emoji}>{getFallbackEmoji(ingredient.name)}</Text>
+                      <FoodIcon name={ingredient.name} size={24} color="#666" />
                     ) : (
                       <Image
                         source={{
@@ -230,7 +197,7 @@ export default function FoodManagerScreen() {
                   <View style={styles.ingredientInfo}>
                     <Text style={styles.ingredientName}>{ingredient.name}</Text>
                     <View style={styles.timeInfo}>
-                      <Text style={styles.clockIcon}>🕐</Text>
+                      <Ionicons name="time-outline" size={12} color="#6b7280" />
                       <Text style={styles.ingredientTime}>{ingredient.time}</Text>
                     </View>
                     {ingredient.price && <Text style={styles.ingredientPrice}>{ingredient.price}</Text>}
@@ -295,26 +262,46 @@ const styles = StyleSheet.create({
   sidebarContent: {
     flex: 1,
     alignItems: "center",
-    paddingTop: 40,
+    paddingTop: 10,
   },
-  verticalTextContainer: {
-    transform: [{ rotate: "90deg" }],
-    marginBottom: 20,
+  mainTextContainer: {
+    transform: [{ rotate: "-90deg" }],
+    width: 150,
+    height: 30,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+    marginTop:40,
   },
-  verticalText: {
-    fontSize: 14,
+  mainVerticalText: {
+    fontSize: 11,
     color: "#666",
     fontWeight: "500",
-    letterSpacing: 1,
+    letterSpacing: 0.5,
+    textAlign: "center",
   },
   sidebarItems: {
     flex: 1,
     alignItems: "center",
-    paddingTop: 20,
+    justifyContent: "space-evenly",
+    paddingVertical: 100,
   },
   sidebarItem: {
-    padding: 8,
-    marginBottom: 20,
+    padding: 10,
+  },
+  itemTextContainer: {
+    transform: [{ rotate: "-90deg" }],
+    width: 80,
+    height: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  itemVerticalText: {
+    fontSize: 12,
+    color: "#666",
+    fontWeight: "500",
+    letterSpacing: 1,
+    textAlign: "center",
   },
   header: {
     flexDirection: "row",
@@ -329,10 +316,6 @@ const styles = StyleSheet.create({
     height: 40,
     justifyContent: "center",
     alignItems: "center",
-  },
-  backIcon: {
-    fontSize: 20,
-    fontWeight: "600",
   },
   headerTitle: {
     fontSize: 20,
@@ -357,11 +340,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  addButtonText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "600",
-  },
   content: {
     flex: 1,
     paddingHorizontal: 20,
@@ -372,15 +350,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 80,
   },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 20,
-  },
   emptyTitle: {
     fontSize: 20,
     fontWeight: "bold",
     color: "#333",
     marginBottom: 8,
+    marginTop: 20,
   },
   emptyDescription: {
     fontSize: 16,
@@ -423,9 +398,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 8,
   },
-  emoji: {
-    fontSize: 24,
-  },
   ingredientInfo: {
     flex: 1,
   },
@@ -440,9 +412,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     marginBottom: 2,
-  },
-  clockIcon: {
-    fontSize: 12,
   },
   ingredientTime: {
     fontSize: 14,
